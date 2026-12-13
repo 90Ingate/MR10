@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="ru" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MR10 — Тренажёр по винам Италии</title>
+    <!-- Скрипт интеграции с Telegram Mini App -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение шрифтов Inter и Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Конфетти для высокого результата -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        mamaroma: {
+                            DEFAULT: '#4e2724',
+                            dark: '#3a1b19',
+                            light: '#663430',
+                            accent: '#c59b6d',
+                        },
+                        wine: {
+                            50: '#fdf8f6',
+                            100: '#f9ebe6',
+                            200: '#f3d5cc',
+                            300: '#e8b5a7',
+                            400: '#d88874',
+                            500: '#c35e47',
+                            600: '#a84430',
+                            700: '#8a3425',
+                            800: '#722d22',
+                            900: '#4e2724',
+                            950: '#33120d',
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.25s ease-out forwards',
+                        'slide-up': 'slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(12px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-[#f7f4f0] text-stone-900 dark:bg-stone-950 dark:text-stone-100 min-h-screen flex flex-col transition-colors duration-300 selection:bg-[#4e2724] selection:text-white">
+
+    <!-- Верхняя фирменная навигационная панель в стиле Mama Roma -->
+    <header class="w-full bg-[#4e2724] text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
+            <!-- Левая кнопка: Шпаргалка -->
+            <button type="button" onclick="openCheatSheet()" class="inline-flex items-center gap-2 p-2.5 rounded-xl hover:bg-white/10 text-white transition-colors focus:outline-none cursor-pointer" title="Шпаргалка по винам">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+                <span class="hidden sm:inline text-xs font-semibold uppercase tracking-wider text-amber-100/90">Шпаргалка</span>
+            </button>
+
+            <!-- Центральный логотип MR10 + рука с сердцем -->
+            <button type="button" onclick="resetToHome()" class="flex items-center gap-2.5 group focus:outline-none cursor-pointer">
+                <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform p-1 overflow-hidden flex-shrink-0">
+                    <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M44 48 C30 48 18 39 18 27 C18 18 25 13 32 15 C36 16 39 19 41 22 C41 14 46 8 54 8 C62 8 67 15 66 25 C65 36 56 46 44 48 Z" fill="#9e2433"/>
+                        <circle cx="55" cy="14" r="1.2" fill="#ffffff"/>
+                        <circle cx="58" cy="18" r="1.5" fill="#ffffff"/>
+                        <circle cx="53" cy="20" r="1" fill="#ffffff"/>
+                        <circle cx="60" cy="24" r="1.1" fill="#ffffff"/>
+                        <path d="M58 34 L82 39 C85 40 85 44 81 44 L64 43 L96 47 C100 48 99 52 95 52 L69 51 L91 56 C94 57 93 61 89 61 L68 58 L83 64 C86 65 85 69 81 68 L60 63 L67 74" stroke="#9e2433" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M43 47 L46 69 L60 77" stroke="#9e2433" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M54 80 L74 71 L82 87 L62 96 Z" stroke="#9e2433" stroke-width="3.6" stroke-linejoin="round"/>
+                        <circle cx="68" cy="83.5" r="3.2" stroke="#9e2433" stroke-width="3"/>
+                        <path d="M62 86 L65 84.8 M71 82.2 L75 80.5" stroke="#9e2433" stroke-width="2.8" stroke-linecap="round"/>
+                        <path d="M67 94 L77 111 M79 88 L89 105" stroke="#9e2433" stroke-width="3.6" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="text-left">
+                    <span class="font-sans font-extrabold text-xl sm:text-2xl tracking-wider text-white block leading-none">
+                        MR10
+                    </span>
+                    <span class="font-serif italic text-[11px] sm:text-xs text-amber-200/90 block mt-0.5">
+                        Винная карта • Невский 142
+                    </span>
+                </div>
+            </button>
+
+            <!-- Правая кнопка: Переключение темы -->
+            <button type="button" id="theme-toggle" aria-label="Переключить тему" class="p-2.5 rounded-xl hover:bg-white/10 text-white transition-colors focus:outline-none cursor-pointer">
+                <svg id="sun-icon" class="w-5 h-5 hidden dark:block text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                </svg>
+                <svg id="moon-icon" class="w-5 h-5 block dark:hidden text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Основной контейнер -->
+    <main class="flex-grow flex items-center justify-center py-6 sm:py-10">
+        <div class="w-full max-w-3xl">
+
+            <!-- ================= ЭКРАН 1: СТАРТОВЫЙ ЭКРАН (БАННЕРЫ MAMA ROMA) ================= -->
+            <section id="start-screen" class="animate-slide-up">
+                <div class="px-4 sm:px-6 text-center mb-6">
+                    <span class="inline-block text-xs font-bold uppercase tracking-[0.2em] text-[#4e2724] dark:text-amber-300 mb-1">
+                        Раздел • Вино
+                    </span>
+                    <h1 class="font-serif text-2xl sm:text-4xl font-bold text-stone-900 dark:text-white">
+                        Винная карта Италии
+                    </h1>
+                    <p class="text-stone-500 dark:text-stone-400 text-xs sm:text-sm mt-1">
+                        Выберите категорию для прохождения аттестации
+                    </p>
+                </div>
+
+                <!-- Список широких горизонтальных баннеров с ровным фактурным краем -->
+                <div class="space-y-4 px-0 sm:px-6">
+                    
+                    <!-- Баннер 1: Белые вина -->
+                    <button type="button" onclick="startQuiz('white')" class="group relative w-full h-32 sm:h-36 overflow-hidden bg-stone-900 sm:rounded-xl shadow-md hover:shadow-xl transition-all duration-300 block text-center focus:outline-none cursor-pointer">
+                        <img src="https://images.unsplash.com/photo-1584916201218-f4242ceb4809?auto=format&fit=crop&w=1200&q=80" 
+                             onerror="this.onerror=null;this.src='https://placehold.co/1200x400/5c4d3c/ffffff?text=Белые+вина';"
+                             alt="Белые вина" 
+                             class="w-full h-full object-cover object-center opacity-70 group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-black/50 group-hover:bg-black/40 transition-colors"></div>
+                        
+                        <!-- Верхний фактурный край -->
+                        <svg class="absolute -top-px left-0 w-full h-2 text-[#f7f4f0] dark:text-stone-950 pointer-events-none" preserveAspectRatio="none" viewBox="0 0 600 12" fill="currentColor">
+                            <path d="M0,0 L600,0 L600,4 L585,8 L570,3 L555,9 L540,4 L525,8 L510,3 L495,9 L480,4 L465,8 L450,3 L435,9 L420,4 L405,8 L390,3 L375,9 L360,4 L345,8 L330,3 L315,9 L300,4 L285,8 L270,3 L255,9 L240,4 L225,8 L210,3 L195,9 L180,4 L165,8 L150,3 L135,9 L120,4 L105,8 L90,3 L75,9 L60,4 L45,8 L30,3 L15,8 L0,4 Z"/>
+                        </svg>
+
+                        <div class="relative z-10 h-full flex flex-col items-center justify-center px-4">
+                            <span class="text-white text-2xl sm:text-3xl font-bold tracking-wide drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
+                                Белые вина
+                            </span>
+                            <span class="mt-1.5 text-amber-100 text-xs sm:text-sm font-medium drop-shadow-[0_1px_6px_rgba(0,0,0,0.95)]">
+                                10 позиций • Тест и карточки
+                            </span>
+                        </div>
+
+                        <!-- Нижний фактурный край -->
+                        <svg class="absolute -bottom-px left-0 w-full h-2 text-[#f7f4f0] dark:text-stone-950 pointer-events-none" preserveAspectRatio="none" viewBox="0 0 600 12" fill="currentColor">
+                            <path d="M0,12 L600,12 L600,8 L585,4 L570,9 L555,3 L540,8 L525,4 L510,9 L495,3 L480,8 L465,4 L450,9 L435,3 L420,8 L405,4 L390,9 L375,3 L360,8 L345,4 L330,9 L315,3 L300,8 L285,4 L270,9 L255,3 L240,8 L225,4 L210,9 L195,3 L180,8 L165,4 L150,9 L135,3 L120,8 L105,4 L90,9 L75,3 L60,8 L45,4 L30,9 L15,4 L0,8 Z"/>
+                        </svg>
+                    </button>
+
+                    <!-- Баннер 2: Красные вина -->
+                    <button type="button" onclick="startQuiz('red')" class="group relative w-full h-32 sm:h-36 overflow-hidden bg-stone-900 sm:rounded-xl shadow-md hover:shadow-xl transition-all duration-300 block text-center focus:outline-none cursor-pointer">
+                        <img src="https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?auto=format&fit=crop&w=1200&q=80" 
+                             onerror="this.onerror=null;this.src='https://placehold.co/1200x400/4e2724/ffffff?text=Красные+вина';"
+                             alt="Красные вина" 
+                             class="w-full h-full object-cover object-center opacity-70 group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-black/50 group-hover:bg-black/40 transition-colors"></div>
+
+                        <svg class="absolute -top-px left-0 w-full h-2 text-[#f7f4f0] dark:text-stone-950 pointer-events-none" preserveAspectRatio="none" viewBox="0 0 600 12" fill="currentColor">
+                            <path d="M0,0 L600,0 L600,4 L585,8 L570,3 L555,9 L540,4 L525,8 L510,3 L495,9 L480,4 L465,8 L450,3 L435,9 L420,4 L405,8 L390,3 L375,9 L360,4 L345,8 L330,3 L315,9 L300,4 L285,8 L270,3 L255,9 L240,4 L225,8 L210,3 L195,9 L180,4 L165,8 L150,3 L135,9 L120,4 L105,8 L90,3 L75,9 L60,4 L45,8 L30,3 L15,8 L0,4 Z"/>
+                        </svg>
+
+                        <div class="relative z-10 h-full flex flex-col items-center justify-center px-4">
+                            <span class="text-white text-2xl sm:text-3xl font-bold tracking-wide drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
+                                Красные вина
+                            </span>
+                            <span class="mt-1.5 text-amber-100 text-xs sm:text-sm font-medium drop-shadow-[0_1px_6px_rgba(0,0,0,0.95)]">
+                                17 позиций • Кьянти, Бароло, Брунелло
+                            </span>
+                        </div>
+
+                        <svg class="absolute -bottom-px left-0 w-full h-2 text-[#f7f4f0] dark:text-stone-950 pointer-events-none" preserveAspectRatio="none" viewBox="0 0 600 12" fill="currentColor">
+                            <path d="M0,12 L600,12 L600,8 L585,4 L570,9 L555,3 L540,8 L525,4 L510,9 L495,3 L480,8 L465,4 L450,9 L435,3 L420,8 L405,4 L390,9 L375,3 L360,8 L345,4 L330,9 L315,3 L300,8 L285,4 L270,9 L255,3 L240,8 L225,4 L210,9 L195,3 L180,8 L165,4 L150,9 L135,3 L120,8 L105,4 L90,9 L75,3 L60,8 L45,4 L30,9 L15,4 L0,8 Z"/>
+                        </svg>
+                    </button>
+
+                    <!-- Баннер 3: Игристые вина -->
+                    <button type="button" onclick="startQuiz('sparkling')" class="group relative w-full h-32 sm:h-36 overflow-hidden bg-stone-900 sm:rounded-xl shadow-md hover:shadow-xl transition-all duration-300 block text-center focus:outline-none cursor-pointer">
+                        <img src="https://images.unsplash.com/photo-1594372365401-3b5ff14eaaed?auto=format&fit=crop&w=1200&q=80" 
+                             onerror="this.onerror=null;this.src='https://placehold.co/1200x400/6e5536/ffffff?text=Игристые+вина';"
+                             alt="Игристые вина" 
+                             class="w-full h-full object-cover object-center opacity-70 group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-black/50 group-hover:bg-black/40 transition-colors"></div>
+
+                        <svg class="absolute -top-px left-0 w-full h-2 text-[#f7f4f0] dark:text-stone-950 pointer-events-none" preserveAspectRatio="none" viewBox="0 0 600 12" fill="currentColor">
+                            <path d="M0,0 L600,0 L600,4 L585,8 L570,3 L555,9 L540,4 L525,8 L510,3 L495,9 L480,4 L465,8 L450,3 L435,9 L420,4 L405,8 L390,3 L375,9 L360,4 L345,8 L330,3 L315,9 L300,4 L285,8 L270,3 L255,9 L240,4 L225,8 L210,3 L195,9 L180,4 L165,8 L150,3 L135,9 L120,4 L105,8 L90,3 L75,9 L60,4 L45,8 L30,3 L15,8 L0,4 Z"/>
+                        </svg>
+
+                        <div class="relative z-10 h-full flex flex-col items-center justify-center px-4">
+                            <span class="text-white text-2xl sm:text-3xl font-bold tracking-wide drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
+                                Игристые вина
+                            </span>
+                            <span class="mt-1.5 text-amber-100 text-xs sm:text-sm font-medium drop-shadow-[0_1px_6px_rgba(0,0,0,0.95)]">
+                                6 позиций • Просекко, Ламбруско, Асти
+                            </span>
+                        </div>
+
+                        <svg class="absolute -bottom-px left-0 w-full h-2 text-[#f7f4f0] dark:text-stone-950 pointer-events-none" preserveAspectRatio="none" viewBox="0 0 600 12" fill="currentColor">
+                            <path d="M0,12 L600,12 L600,8 L585,4 L570,9 L555,3 L540,8 L525,4 L510,9 L495,3 L480,8 L465,4 L450,9 L435,3 L420,8 L405,4 L390,9 L375,3 L360,8 L345,4 L330,9 L315,3 L300,8 L285,4 L270,9 L255,3 L240,8 L225,4 L210,9 L195,3 L180,8 L165,4 L150,9 L135,3 L120,8 L105,4 L90,9 L75,3 L60,8 L45,4 L30,9 L15,4 L0,8 Z"/>
+                        </svg>
+                    </button>
+
+                    <!-- Баннер 4: Шпаргалка сомелье -->
+                    <button type="button" onclick="openCheatSheet()" class="group relative w-full h-28 sm:h-32 overflow-hidden bg-stone-900 sm:rounded-xl shadow-md hover:shadow-xl transition-all duration-300 block text-center focus:outline-none cursor-pointer">
+                        <img src="https://images.unsplash.com/photo-1516594915697-87eb3b1c14ea?auto=format&fit=crop&w=1200&q=80" 
+                             onerror="this.onerror=null;this.src='https://placehold.co/1200x350/3d281e/ffffff?text=Шпаргалка+сомелье';"
+                             alt="Шпаргалка сомелье" 
+                             class="w-full h-full object-cover object-center opacity-70 group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-black/55 group-hover:bg-black/45 transition-colors"></div>
+
+                        <svg class="absolute -top-px left-0 w-full h-2 text-[#f7f4f0] dark:text-stone-950 pointer-events-none" preserveAspectRatio="none" viewBox="0 0 600 12" fill="currentColor">
+                            <path d="M0,0 L600,0 L600,4 L585,8 L570,3 L555,9 L540,4 L525,8 L510,3 L495,9 L480,4 L465,8 L450,3 L435,9 L420,4 L405,8 L390,3 L375,9 L360,4 L345,8 L330,3 L315,9 L300,4 L285,8 L270,3 L255,9 L240,4 L225,8 L210,3 L195,9 L180,4 L165,8 L150,3 L135,9 L120,4 L105,8 L90,3 L75,9 L60,4 L45,8 L30,3 L15,8 L0,4 Z"/>
+                        </svg>
+
+                        <div class="relative z-10 h-full flex flex-col items-center justify-center px-4">
+                            <span class="text-white text-xl sm:text-2xl font-bold tracking-wide drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
+                                Шпаргалка сомелье
+                            </span>
+                            <span class="mt-1 text-amber-200 text-xs sm:text-sm font-medium drop-shadow-[0_1px_6px_rgba(0,0,0,0.95)]">
+                                Все 33 позиции • Сорта и вкусы
+                            </span>
+                        </div>
+
+                        <svg class="absolute -bottom-px left-0 w-full h-2 text-[#f7f4f0] dark:text-stone-950 pointer-events-none" preserveAspectRatio="none" viewBox="0 0 600 12" fill="currentColor">
+                            <path d="M0,12 L600,12 L600,8 L585,4 L570,9 L555,3 L540,8 L525,4 L510,9 L495,3 L480,8 L465,4 L450,9 L435,3 L420,8 L405,4 L390,9 L375,3 L360,8 L345,4 L330,9 L315,3 L300,8 L285,4 L270,9 L255,3 L240,8 L225,4 L210,9 L195,3 L180,8 L165,4 L150,9 L135,3 L120,8 L105,4 L90,9 L75,3 L60,8 L45,4 L30,9 L15,4 L0,8 Z"/>
+                        </svg>
+                    </button>
+
+                </div>
+            </section>
+
+            <!-- ================= ЭКРАН 2: ПРОХОЖДЕНИЕ ТЕСТА ================= -->
+            <section id="quiz-screen" class="hidden px-4 sm:px-6">
+                <!-- Верхняя панель прогресса -->
+                <div class="mb-4">
+                    <div class="flex items-center justify-between text-xs sm:text-sm font-medium text-stone-600 dark:text-stone-400 mb-2">
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="resetToHome()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 font-semibold transition-colors cursor-pointer">
+                                ← Меню
+                            </button>
+                            <span class="px-2.5 py-1 rounded-lg bg-[#4e2724] text-white font-bold">
+                                Вопрос <span id="current-q-num">1</span> из <span id="total-q-num">10</span>
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="hidden sm:inline text-stone-500 dark:text-stone-400">
+                                Верно: <strong id="live-score" class="text-emerald-600 dark:text-emerald-400">0</strong>
+                            </span>
+                            <span class="inline-flex items-center gap-1 font-mono bg-white dark:bg-stone-900 px-2.5 py-1 rounded-lg border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300">
+                                ⏱ <span id="timer-display">00:00</span>
+                            </span>
+                        </div>
+                    </div>
+                    <!-- Прогресс-бар -->
+                    <div class="w-full h-2.5 bg-stone-200/80 dark:bg-stone-800 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-[#4e2724] to-[#8a3425] rounded-full transition-all duration-500 ease-out" style="width: 10%;"></div>
+                    </div>
+                </div>
+
+                <!-- Основная карточка вопроса -->
+                <div id="question-card" class="bg-white dark:bg-stone-900 rounded-3xl shadow-xl shadow-stone-200/60 dark:shadow-none border border-stone-200/90 dark:border-stone-800 p-5 sm:p-8 animate-slide-up">
+                    
+                    <!-- Заголовок с названием вина -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 mb-6 border-b border-stone-100 dark:border-stone-800">
+                        <div>
+                            <span id="wine-category-label" class="text-xs font-bold uppercase tracking-widest text-[#4e2724] dark:text-amber-400 block mb-1">
+                                🥂 Белые вина Италии
+                            </span>
+                            <h2 id="wine-title" class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white">
+                                Название вина
+                            </h2>
+                        </div>
+                        <span class="inline-flex self-start sm:self-auto items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-xs font-medium text-stone-600 dark:text-stone-300">
+                            Выберите оба параметра
+                        </span>
+                    </div>
+
+                    <!-- ШАГ А: ВЫБОР РЕГИОНА -->
+                    <div class="mb-7">
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="text-sm font-bold text-stone-800 dark:text-stone-200 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-[#4e2724] text-white text-xs flex items-center justify-center font-extrabold">1</span>
+                                <span>Укажите регион производства:</span>
+                            </label>
+                            <span id="region-status-badge" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-lg"></span>
+                        </div>
+                        
+                        <div id="regions-container" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            <!-- Кнопки регионов рендерятся через JS -->
+                        </div>
+                    </div>
+
+                    <!-- ШАГ Б: ВЫБОР ВКУСА И АРОМАТИКИ -->
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="text-sm font-bold text-stone-800 dark:text-stone-200 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-[#4e2724] text-white text-xs flex items-center justify-center font-extrabold">2</span>
+                                <span>Выберите вкус и ароматику:</span>
+                            </label>
+                            <span id="taste-status-badge" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-lg"></span>
+                        </div>
+
+                        <div id="tastes-container" class="space-y-2.5">
+                            <!-- Кнопки вкусов рендерятся через JS -->
+                        </div>
+                    </div>
+
+                    <!-- КАРТОЧКА-ШПАРГАЛКА ПОСЛЕ ПРОВЕРКИ ОТВЕТА -->
+                    <div id="wine-reference-box" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border transition-all animate-fade-in">
+                        <div class="flex items-start gap-3.5">
+                            <div id="ref-icon" class="mt-0.5 flex-shrink-0 w-8 h-8 rounded-xl flex items-center justify-center text-white font-bold text-sm shadow-sm">
+                                ✓
+                            </div>
+                            <div class="w-full">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                    <h4 id="ref-verdict" class="font-bold text-base">
+                                        Верно! Оба параметра угаданы
+                                    </h4>
+                                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-white/80 dark:bg-stone-900/80 text-stone-700 dark:text-stone-300 border border-stone-200/60 dark:border-stone-700">
+                                        Карточка вина
+                                    </span>
+                                </div>
+                                
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm bg-white/70 dark:bg-stone-900/60 p-3 rounded-xl border border-stone-200/50 dark:border-stone-700/50">
+                                    <div>
+                                        <span class="text-stone-500 dark:text-stone-400">Регион:</span>
+                                        <strong id="ref-region" class="text-stone-900 dark:text-white ml-1">Венето</strong>
+                                    </div>
+                                    <div>
+                                        <span class="text-stone-500 dark:text-stone-400">Сорт винограда:</span>
+                                        <strong id="ref-grape" class="text-stone-900 dark:text-white ml-1">Шардоне</strong>
+                                    </div>
+                                    <div class="sm:col-span-2 pt-1 border-t border-stone-200/50 dark:border-stone-800">
+                                        <span class="text-stone-500 dark:text-stone-400">Букет и вкус:</span>
+                                        <strong id="ref-taste" class="text-stone-900 dark:text-white ml-1">тропические фрукты и дыня 🥭🍍🍈</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Кнопки управления вопросом -->
+                    <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <p id="selection-hint" class="text-xs text-stone-500 dark:text-stone-400">
+                            Выберите регион и вкус, чтобы проверить ответ
+                        </p>
+
+                        <div class="w-full sm:w-auto flex justify-end gap-3">
+                            <button type="button" id="check-btn" onclick="checkAnswer()" disabled class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl font-bold text-white bg-[#4e2724] hover:bg-[#663430] disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98] transition-all shadow-md cursor-pointer">
+                                <span>Проверить ответ</span>
+                            </button>
+
+                            <button type="button" id="next-btn" onclick="nextQuestion()" class="hidden w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl font-bold text-white bg-stone-900 hover:bg-stone-800 dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-stone-950 active:scale-[0.98] transition-all shadow-md cursor-pointer">
+                                <span id="next-btn-text">Следующее вино</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= ЭКРАН 3: РЕЗУЛЬТАТЫ ================= -->
+            <section id="result-screen" class="hidden animate-slide-up px-4 sm:px-6">
+                <div class="bg-white dark:bg-stone-900 rounded-3xl shadow-xl shadow-stone-200/70 dark:shadow-none border border-stone-200/90 dark:border-stone-800 p-6 sm:p-10">
+                    
+                    <div class="text-center max-w-lg mx-auto mb-8">
+                        <div id="rank-emoji" class="w-20 h-20 mx-auto mb-4 rounded-3xl bg-[#4e2724]/10 border border-[#4e2724]/20 flex items-center justify-center text-4xl">
+                            🏆
+                        </div>
+                        
+                        <span id="rank-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#4e2724] text-white mb-2">
+                            Шеф-сомелье
+                        </span>
+                        
+                        <h2 id="result-title" class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white mb-2">
+                            Безупречное знание карты!
+                        </h2>
+                        <p id="result-subtitle" class="text-sm sm:text-base text-stone-600 dark:text-stone-400">
+                            Вы уверенно ориентируетесь в регионах и ароматике вин Италии.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-8">
+                        <div class="p-4 rounded-2xl bg-[#faf7f2] dark:bg-stone-800/60 border border-stone-200/70 dark:border-stone-800 text-center">
+                            <div class="text-xs text-stone-500 dark:text-stone-400 font-medium mb-1">Полностью верно</div>
+                            <div id="stat-score" class="text-xl sm:text-2xl font-extrabold text-[#4e2724] dark:text-amber-400">10 / 10</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-[#faf7f2] dark:bg-stone-800/60 border border-stone-200/70 dark:border-stone-800 text-center">
+                            <div class="text-xs text-stone-500 dark:text-stone-400 font-medium mb-1">Точность</div>
+                            <div id="stat-percent" class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">100%</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-[#faf7f2] dark:bg-stone-800/60 border border-stone-200/70 dark:border-stone-800 text-center">
+                            <div class="text-xs text-stone-500 dark:text-stone-400 font-medium mb-1">Время</div>
+                            <div id="stat-time" class="text-xl sm:text-2xl font-extrabold text-stone-800 dark:text-stone-200 tabular-nums">01:45</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 justify-center mb-10">
+                        <button type="button" onclick="startQuiz(currentCategory)" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl font-bold text-white bg-[#4e2724] hover:bg-[#663430] active:scale-[0.98] transition-all shadow-md cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                            <span>Пройти заново</span>
+                        </button>
+                        <button type="button" onclick="resetToHome()" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-bold text-stone-700 dark:text-stone-200 bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 transition-all cursor-pointer">
+                            <span>🍷 В меню категорий</span>
+                        </button>
+                        <button type="button" onclick="openCheatSheet()" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-bold text-stone-700 dark:text-stone-200 bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 transition-all cursor-pointer">
+                            <span>📖 Шпаргалка</span>
+                        </button>
+                    </div>
+
+                    <div class="border-t border-stone-200 dark:border-stone-800 pt-8">
+                        <h3 class="text-lg font-bold text-stone-900 dark:text-white mb-4 flex items-center gap-2">
+                            <span id="review-header-title">📋 Разбор всех позиций</span>
+                        </h3>
+                        <div id="review-list" class="space-y-3.5">
+                            <!-- Список разбора генерируется через JS -->
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ================= МОДАЛЬНОЕ ОКНО: ШПАРГАЛКА ПО ВСЕМ ВИНАМ ================= -->
+    <div id="cheatsheet-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm animate-fade-in">
+        <div class="bg-white dark:bg-stone-900 w-full max-w-3xl max-h-[88vh] rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-stone-200 dark:border-stone-800 flex flex-col gap-3 bg-[#faf7f2] dark:bg-stone-900">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-serif text-xl font-bold text-stone-900 dark:text-white">
+                            Шпаргалка: Вина Италии
+                        </h3>
+                        <p class="text-xs text-stone-500 dark:text-stone-400">
+                            Регион, сортовой состав и вкусовые дескрипторы
+                        </p>
+                    </div>
+                    <button type="button" onclick="closeCheatSheet()" class="p-2 rounded-xl bg-stone-200/70 hover:bg-stone-300/70 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 transition-colors cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Переключатель вкладок Белые / Красные / Игристые -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" id="tab-white-btn" onclick="switchCheatSheetTab('white')" class="py-2 px-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+                        🥂 Белые (10)
+                    </button>
+                    <button type="button" id="tab-red-btn" onclick="switchCheatSheetTab('red')" class="py-2 px-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+                        🍷 Красные (17)
+                    </button>
+                    <button type="button" id="tab-sparkling-btn" onclick="switchCheatSheetTab('sparkling')" class="py-2 px-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+                        🍾 Игристые (6)
+                    </button>
+                </div>
+            </div>
+
+            <div id="cheatsheet-list" class="p-5 sm:p-6 overflow-y-auto space-y-3">
+                <!-- Карточки вин генерируются через JS -->
+            </div>
+
+            <div class="px-6 py-4 border-t border-stone-200 dark:border-stone-800 bg-[#faf7f2] dark:bg-stone-900 flex justify-end">
+                <button type="button" onclick="closeCheatSheet()" class="px-6 py-2.5 rounded-xl font-bold text-white bg-[#4e2724] hover:bg-[#663430] transition-colors cursor-pointer">
+                    Понятно, закрыть
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Подвал в фирменном бордовом цвете Mama Roma -->
+    <footer class="w-full bg-[#4e2724] text-amber-100/80 py-6 px-4 sm:px-6 mt-auto">
+        <div class="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-4 font-medium">
+                <button type="button" onclick="resetToHome()" class="hover:text-white transition-colors cursor-pointer">Винная карта</button>
+                <button type="button" onclick="openCheatSheet()" class="hover:text-white transition-colors cursor-pointer">Шпаргалка</button>
+                <button type="button" onclick="startQuiz('white')" class="hover:text-white transition-colors cursor-pointer">Белые</button>
+                <button type="button" onclick="startQuiz('red')" class="hover:text-white transition-colors cursor-pointer">Красные</button>
+                <button type="button" onclick="startQuiz('sparkling')" class="hover:text-white transition-colors cursor-pointer">Игристые</button>
+            </div>
+            <div class="text-amber-200/70 font-medium">
+                MR10 • Невский 142
+            </div>
+        </div>
+    </footer>
+
+    <!-- Полная интерактивная логика приложения -->
+    <script>
+        // Инициализация Telegram Mini App
+        if (window.Telegram && window.Telegram.WebApp) {
+            const tg = window.Telegram.WebApp;
+            tg.ready();
+            tg.expand();
+        }
+
+        // База из 10 белых вин Италии
+        const WHITE_WINES_DATA = [
+            { id: 1, name: "Шардоне", region: "Венето", grape: "Шардоне", taste: "тропические фрукты и дыня 🥭🍍🍈" },
+            { id: 2, name: "Пино Гриджио", region: "Венето", grape: "ПГ (Пино Гриджио)", taste: "цветочные нотки с ароматом спелых жёлтых фруктов 🌸🍑🥭🍌" },
+            { id: 3, name: "Соаве", region: "Венето", grape: "Гарганега", taste: "яркий букет с фруктовыми нотками 🍐🍏🍑" },
+            { id: 4, name: "Арнеис Ланге", region: "Пьемонт", grape: "Арнеис", taste: "нежный цветочный аромат 🤍🌸" },
+            { id: 5, name: "Гави", region: "Пьемонт", grape: "Кортезе", taste: "цветочные и фруктовые нотки с элементами миндаля, персика и свежескошенной травы 🌸🍑🌰🌿" },
+            { id: 6, name: "Фалангина", region: "Кампания", grape: "Фалангина", taste: "цитрусы, мускатный орех и зелёный перец 🍊🍋🤎🫑" },
+            { id: 7, name: "Альбо", region: "Тоскана", grape: "Шардоне и Пино Бьянко", taste: "цитрусово-фруктовый 🍊🍋🍏" },
+            { id: 8, name: "Вернача", region: "Тоскана", grape: "Вернача ди Сан Джиминьяно", taste: "полевые цветы с яблоком, мятой и тимьяном 🌼🍏🍃🌿" },
+            { id: 9, name: "Инзолия", region: "Сицилия", grape: "Инзолия", taste: "тропические фрукты с высокой минеральностью 🥭🍍🪨" },
+            { id: 10, name: "Фиано, Ово ди Елена", region: "Базиликата", grape: "Фиано", taste: "папайя и ананас (для гостей — яблоко) 🥭🍍🍏" }
+        ];
+
+        // База из 17 красных вин Италии
+        const RED_WINES_DATA = [
+            { id: 101, name: "Кьянти", region: "Тоскана", grape: "Санджовезе 80%, Канайоло 10%, Мальвазия и Треббьяно 5%", taste: "лесные ягоды и специи, долгое послевкусие 🫐🧂" },
+            { id: 102, name: "Кьянти Классико", region: "Тоскана", grape: "Санджовезе 90%, Канайоло 10%", taste: "лесные ягоды и фиалка, мягкие танины 🫐🌺" },
+            { id: 103, name: "Барбера Децани", region: "Пьемонт", grape: "Барбера", taste: "абрикос и персик, медовый аромат 🍑🍯" },
+            { id: 104, name: "Неро д’Авола", region: "Сицилия", grape: "Неро д’Авола", taste: "специи, табак, вишня и чернослив 🧂🚬🍒" },
+            { id: 105, name: "Негроамаро", region: "Апулия", grape: "Негроамаро", taste: "лесные ягоды (черника, земляника, вишня) с кофейными нотками и ароматом сигаретной коробки 🫐🍓☕️📦" },
+            { id: 106, name: "Примитиво Апулия", region: "Апулия", grape: "Примитиво", taste: "ягодный джем, шоколад и специи, терпкое 🫐🍧🍫🧂" },
+            { id: 107, name: "Примитиво Винья Джади", region: "Базиликата", grape: "Примитиво", taste: "чернослив с шоколадом и кофейными оттенками 🍫☕️🍇" },
+            { id: 108, name: "Альянико дель Вультуре", region: "Базиликата", grape: "Альянико", taste: "красные фрукты и специи с нотками шафрана и малины 🍎🍉🧂🌿🍓" },
+            { id: 109, name: "Вальполичелла", region: "Венето", grape: "Корвина Веронезе, Молинара и Рондинелла", taste: "сухофрукты 🌬️🍇" },
+            { id: 110, name: "Альянико", region: "Кампания", grape: "Альянико", taste: "фиалка, табак, специи и травяные нотки 🌺🚬🧂🌿" },
+            { id: 111, name: "Бароло", region: "Пьемонт", grape: "Неббиоло", taste: "роза, лесные ягоды, специи, кофе и сигаретная коробка 🌹🫐🧂☕️📦" },
+            { id: 112, name: "Брунелло", region: "Тоскана", grape: "Санджовезе Гроссо", taste: "цветочные нотки, красные ягоды, кожа и подлесок 💐🍓🍒🌳👞" },
+            { id: 113, name: "Кьянти Классико Колле Берето", region: "Тоскана", grape: "Санджовезе 97% и Колорино 3%", taste: "лесные ягоды, карамель и фиалка 🫐🍯🌺" },
+            { id: 114, name: "Кьянти Классико Ризерва Колле Берето", region: "Тоскана", grape: "Санджовезе", taste: "лесные ягоды, свежеобжаренный кофе и пряности 🫐🫘☕️" },
+            { id: 115, name: "Россо ди Монтальчино", region: "Тоскана", grape: "Санджовезе Гроссо", taste: "оттенки фиалки на основе ярких фруктов, лёгкие тона копчения 🌺🥭🍑🍖" },
+            { id: 116, name: "Иль Токко КБ", region: "Тоскана", grape: "Мерло", taste: "лесные ягоды, чернослив и пряности 🫐🍇🍲" },
+            { id: 117, name: "Иль Ченно КБ", region: "Тоскана", grape: "Пино Неро", taste: "малина и специи 🍓🧂" }
+        ];
+
+        // База из 6 игристых вин Италии
+        const SPARKLING_WINES_DATA = [
+            { id: 201, name: "Ламбруско", region: "Эмилия-Романья", grape: "Ламбруско", taste: "цветочно-фруктовый, мягкий 💐🍓🍑" },
+            { id: 202, name: "Просекко", region: "Венето", grape: "Глера", taste: "персик и яблоко 🍑🍏" },
+            { id: 203, name: "Мартини Просекко и Розе", region: "Венето (Розе — Пьемонт)", grape: "Глера (для Розе — купаж с Пино Неро)", taste: "фруктовая наполненность 🍑🍐🍏" },
+            { id: 204, name: "Асти", region: "Пьемонт", grape: "Москато", taste: "цветы и шалфей 💐🌿" },
+            { id: 205, name: "Мартини Асти", region: "Пьемонт", grape: "Москато", taste: "цветы и белый персик 💐🤍🍑" },
+            { id: 206, name: "Мартини Брют", region: "Пьемонт", grape: "Шардоне и Глера", taste: "зелёное яблоко 🍏" }
+        ];
+
+        const WHITE_REGIONS = ["Венето", "Пьемонт", "Кампания", "Тоскана", "Сицилия", "Базиликата"];
+        const RED_REGIONS = ["Тоскана", "Пьемонт", "Сицилия", "Апулия", "Базиликата", "Венето", "Кампания"];
+        const SPARKLING_REGIONS = ["Эмилия-Романья", "Венето", "Венето (Розе — Пьемонт)", "Пьемонт"];
+
+        // Состояние теста
+        let currentCategory = 'white';
+        let cheatSheetTab = 'white';
+        let activeWinesPool = WHITE_WINES_DATA;
+        let activeRegionsPool = WHITE_REGIONS;
+        let shuffledWines = [];
+        let currentIndex = 0;
+        let selectedRegion = null;
+        let selectedTaste = null;
+        let isAnswered = false;
+        let score = 0;
+        let userHistory = [];
+        let timerInterval = null;
+        let secondsElapsed = 0;
+
+        // Переключение темы
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const htmlElement = document.documentElement;
+
+        if (localStorage.getItem('wine_quiz_theme') === 'dark') {
+            htmlElement.classList.add('dark');
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            htmlElement.classList.toggle('dark');
+            localStorage.setItem('wine_quiz_theme', htmlElement.classList.contains('dark') ? 'dark' : 'light');
+        });
+
+        // Перемешивание массива
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            secondsElapsed = 0;
+            document.getElementById('timer-display').textContent = '00:00';
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                document.getElementById('timer-display').textContent = formatTime(secondsElapsed);
+            }, 1000);
+        }
+
+        function resetToHome() {
+            clearInterval(timerInterval);
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Старт теста
+        function startQuiz(category = 'white') {
+            currentCategory = category;
+            cheatSheetTab = category;
+
+            if (category === 'red') {
+                activeWinesPool = RED_WINES_DATA;
+                activeRegionsPool = RED_REGIONS;
+                document.getElementById('wine-category-label').textContent = '🍷 Красные вина Италии';
+            } else if (category === 'sparkling') {
+                activeWinesPool = SPARKLING_WINES_DATA;
+                activeRegionsPool = SPARKLING_REGIONS;
+                document.getElementById('wine-category-label').textContent = '🍾 Игристые вина Италии';
+            } else {
+                activeWinesPool = WHITE_WINES_DATA;
+                activeRegionsPool = WHITE_REGIONS;
+                document.getElementById('wine-category-label').textContent = '🥂 Белые вина Италии';
+            }
+
+            shuffledWines = shuffleArray(activeWinesPool);
+            currentIndex = 0;
+            score = 0;
+            userHistory = [];
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+
+            document.getElementById('total-q-num').textContent = shuffledWines.length;
+            document.getElementById('live-score').textContent = '0';
+
+            startTimer();
+            renderQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Генерация вариантов вкуса
+        function getTasteOptionsForWine(correctWine) {
+            const uniqueOtherTastes = [];
+            const seenTastes = new Set([correctWine.taste]);
+
+            const shuffledPool = shuffleArray(activeWinesPool);
+            for (const w of shuffledPool) {
+                if (!seenTastes.has(w.taste)) {
+                    seenTastes.add(w.taste);
+                    uniqueOtherTastes.push(w.taste);
+                }
+                if (uniqueOtherTastes.length === 3) break;
+            }
+
+            return shuffleArray([correctWine.taste, ...uniqueOtherTastes]);
+        }
+
+        // Отрисовка вопроса
+        function renderQuestion() {
+            const currentWine = shuffledWines[currentIndex];
+            selectedRegion = null;
+            selectedTaste = null;
+            isAnswered = false;
+
+            const qNum = currentIndex + 1;
+            const total = shuffledWines.length;
+            document.getElementById('current-q-num').textContent = qNum;
+            document.getElementById('progress-bar').style.width = `${(qNum / total) * 100}%`;
+            document.getElementById('wine-title').textContent = currentWine.name;
+
+            document.getElementById('region-status-badge').classList.add('hidden');
+            document.getElementById('taste-status-badge').classList.add('hidden');
+            document.getElementById('wine-reference-box').classList.add('hidden');
+
+            const checkBtn = document.getElementById('check-btn');
+            const nextBtn = document.getElementById('next-btn');
+            checkBtn.classList.remove('hidden');
+            checkBtn.disabled = true;
+            nextBtn.classList.add('hidden');
+            document.getElementById('selection-hint').textContent = 'Выберите регион и вкус, чтобы проверить ответ';
+
+            const regionsContainer = document.getElementById('regions-container');
+            regionsContainer.innerHTML = '';
+            const regionsToRender = shuffleArray(activeRegionsPool);
+
+            regionsToRender.forEach(region => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.region = region;
+                btn.className = 'region-btn w-full px-3.5 py-3 rounded-xl border-2 border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-stone-800/50 hover:border-[#4e2724] dark:hover:border-amber-500/50 text-xs sm:text-sm font-semibold text-stone-800 dark:text-stone-200 transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer';
+                btn.innerHTML = `<span>${region}</span>`;
+                btn.onclick = () => selectRegion(region);
+                regionsContainer.appendChild(btn);
+            });
+
+            const tastesContainer = document.getElementById('tastes-container');
+            tastesContainer.innerHTML = '';
+            const tasteOptions = getTasteOptionsForWine(currentWine);
+            const letters = ['A', 'B', 'C', 'D'];
+
+            tasteOptions.forEach((taste, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.taste = taste;
+                btn.className = 'taste-btn w-full p-3.5 sm:p-4 rounded-2xl border-2 border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-stone-800/50 hover:border-[#4e2724] dark:hover:border-amber-500/50 text-left transition-all flex items-center gap-3.5 cursor-pointer';
+                btn.innerHTML = `
+                    <span class="taste-letter flex-shrink-0 w-7 h-7 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs font-bold text-stone-500 dark:text-stone-400 flex items-center justify-center">
+                        ${letters[idx]}
+                    </span>
+                    <span class="text-sm sm:text-base font-medium text-stone-800 dark:text-stone-200 leading-snug">
+                        ${taste}
+                    </span>
+                `;
+                btn.onclick = () => selectTaste(taste);
+                tastesContainer.appendChild(btn);
+            });
+        }
+
+        function selectRegion(region) {
+            if (isAnswered) return;
+            selectedRegion = region;
+
+            document.querySelectorAll('.region-btn').forEach(btn => {
+                const isSelected = btn.dataset.region === region;
+                if (isSelected) {
+                    btn.className = 'region-btn w-full px-3.5 py-3 rounded-xl border-2 border-[#4e2724] dark:border-amber-400 bg-[#4e2724]/10 dark:bg-amber-500/15 text-xs sm:text-sm font-bold text-[#4e2724] dark:text-amber-200 transition-all text-center flex items-center justify-center gap-1.5 shadow-sm cursor-pointer';
+                } else {
+                    btn.className = 'region-btn w-full px-3.5 py-3 rounded-xl border-2 border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-stone-800/50 hover:border-[#4e2724] text-xs sm:text-sm font-semibold text-stone-800 dark:text-stone-200 transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer';
+                }
+            });
+
+            updateCheckButtonState();
+        }
+
+        function selectTaste(taste) {
+            if (isAnswered) return;
+            selectedTaste = taste;
+
+            document.querySelectorAll('.taste-btn').forEach(btn => {
+                const isSelected = btn.dataset.taste === taste;
+                const letterSpan = btn.querySelector('.taste-letter');
+                if (isSelected) {
+                    btn.className = 'taste-btn w-full p-3.5 sm:p-4 rounded-2xl border-2 border-[#4e2724] dark:border-amber-400 bg-[#4e2724]/10 dark:bg-amber-500/15 text-left transition-all flex items-center gap-3.5 shadow-sm cursor-pointer';
+                    letterSpan.className = 'taste-letter flex-shrink-0 w-7 h-7 rounded-lg bg-[#4e2724] dark:bg-amber-400 text-white dark:text-stone-950 text-xs font-bold flex items-center justify-center';
+                } else {
+                    btn.className = 'taste-btn w-full p-3.5 sm:p-4 rounded-2xl border-2 border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-stone-800/50 hover:border-[#4e2724] text-left transition-all flex items-center gap-3.5 cursor-pointer';
+                    letterSpan.className = 'taste-letter flex-shrink-0 w-7 h-7 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs font-bold text-stone-500 dark:text-stone-400 flex items-center justify-center';
+                }
+            });
+
+            updateCheckButtonState();
+        }
+
+        function updateCheckButtonState() {
+            const checkBtn = document.getElementById('check-btn');
+            const hint = document.getElementById('selection-hint');
+            if (selectedRegion && selectedTaste) {
+                checkBtn.disabled = false;
+                hint.textContent = 'Оба параметра выбраны — можно проверять';
+            } else if (selectedRegion && !selectedTaste) {
+                checkBtn.disabled = true;
+                hint.textContent = 'Осталось выбрать вкус и ароматику (шаг 2)';
+            } else if (!selectedRegion && selectedTaste) {
+                checkBtn.disabled = true;
+                hint.textContent = 'Осталось указать регион производства (шаг 1)';
+            }
+        }
+
+        function checkAnswer() {
+            if (isAnswered || !selectedRegion || !selectedTaste) return;
+            isAnswered = true;
+
+            const currentWine = shuffledWines[currentIndex];
+            const isRegionCorrect = selectedRegion === currentWine.region;
+            const isTasteCorrect = selectedTaste === currentWine.taste;
+            const isBothCorrect = isRegionCorrect && isTasteCorrect;
+
+            if (isBothCorrect) {
+                score++;
+                document.getElementById('live-score').textContent = score;
+            }
+
+            userHistory.push({
+                wine: currentWine,
+                chosenRegion: selectedRegion,
+                chosenTaste: selectedTaste,
+                isRegionCorrect,
+                isTasteCorrect,
+                isBothCorrect
+            });
+
+            const regBadge = document.getElementById('region-status-badge');
+            regBadge.classList.remove('hidden');
+            if (isRegionCorrect) {
+                regBadge.textContent = '✓ Верно';
+                regBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
+            } else {
+                regBadge.textContent = `✕ Верно: ${currentWine.region}`;
+                regBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300';
+            }
+
+            document.querySelectorAll('.region-btn').forEach(btn => {
+                btn.disabled = true;
+                const reg = btn.dataset.region;
+                if (reg === currentWine.region) {
+                    btn.className = 'region-btn w-full px-3.5 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-200 text-center flex items-center justify-center gap-1.5';
+                    btn.innerHTML = `<span>✓ ${reg}</span>`;
+                } else if (reg === selectedRegion && !isRegionCorrect) {
+                    btn.className = 'region-btn w-full px-3.5 py-3 rounded-xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-xs sm:text-sm font-bold text-rose-800 dark:text-rose-200 text-center flex items-center justify-center gap-1.5';
+                    btn.innerHTML = `<span>✕ ${reg}</span>`;
+                } else {
+                    btn.className = 'region-btn w-full px-3.5 py-3 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50/40 dark:bg-stone-900/40 text-xs sm:text-sm font-medium text-stone-400 dark:text-stone-600 text-center flex items-center justify-center opacity-60';
+                }
+            });
+
+            const tasteBadge = document.getElementById('taste-status-badge');
+            tasteBadge.classList.remove('hidden');
+            if (isTasteCorrect) {
+                tasteBadge.textContent = '✓ Верно';
+                tasteBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
+            } else {
+                tasteBadge.textContent = '✕ Ошибка в описании';
+                tasteBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300';
+            }
+
+            document.querySelectorAll('.taste-btn').forEach(btn => {
+                btn.disabled = true;
+                const t = btn.dataset.taste;
+                const letterSpan = btn.querySelector('.taste-letter');
+                if (t === currentWine.taste) {
+                    btn.className = 'taste-btn w-full p-3.5 sm:p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50/90 dark:bg-emerald-950/40 text-left flex items-center gap-3.5';
+                    letterSpan.className = 'taste-letter flex-shrink-0 w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center';
+                    letterSpan.textContent = '✓';
+                } else if (t === selectedTaste && !isTasteCorrect) {
+                    btn.className = 'taste-btn w-full p-3.5 sm:p-4 rounded-2xl border-2 border-rose-500 bg-rose-50/90 dark:bg-rose-950/40 text-left flex items-center gap-3.5';
+                    letterSpan.className = 'taste-letter flex-shrink-0 w-7 h-7 rounded-lg bg-rose-600 text-white text-xs font-bold flex items-center justify-center';
+                    letterSpan.textContent = '✕';
+                } else {
+                    btn.className = 'taste-btn w-full p-3.5 sm:p-4 rounded-2xl border border-stone-200 dark:border-stone-800 bg-stone-50/40 dark:bg-stone-900/40 text-left flex items-center gap-3.5 opacity-55';
+                }
+            });
+
+            const refBox = document.getElementById('wine-reference-box');
+            const refIcon = document.getElementById('ref-icon');
+            const refVerdict = document.getElementById('ref-verdict');
+
+            refBox.classList.remove('hidden');
+            document.getElementById('ref-region').textContent = currentWine.region;
+            document.getElementById('ref-grape').textContent = currentWine.grape;
+            document.getElementById('ref-taste').textContent = currentWine.taste;
+
+            if (isBothCorrect) {
+                refBox.className = 'mt-6 p-4 sm:p-5 rounded-2xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/30 transition-all animate-fade-in';
+                refIcon.className = 'mt-0.5 flex-shrink-0 w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-bold text-sm shadow-sm';
+                refIcon.textContent = '✓';
+                refVerdict.className = 'font-bold text-base text-emerald-900 dark:text-emerald-200';
+                refVerdict.textContent = 'Отлично! Регион и букет определены точно';
+            } else if (isRegionCorrect || isTasteCorrect) {
+                refBox.className = 'mt-6 p-4 sm:p-5 rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50/80 dark:bg-amber-950/30 transition-all animate-fade-in';
+                refIcon.className = 'mt-0.5 flex-shrink-0 w-8 h-8 rounded-xl bg-amber-500 flex items-center justify-center text-white font-bold text-sm shadow-sm';
+                refIcon.textContent = '!';
+                refVerdict.className = 'font-bold text-base text-amber-900 dark:text-amber-200';
+                refVerdict.textContent = isRegionCorrect 
+                    ? 'Регион верный, но стоит запомнить дескрипторы вкуса' 
+                    : 'Букет угадан верно, но регион другой';
+            } else {
+                refBox.className = 'mt-6 p-4 sm:p-5 rounded-2xl border border-rose-300 dark:border-rose-800 bg-rose-50/80 dark:bg-rose-950/30 transition-all animate-fade-in';
+                refIcon.className = 'mt-0.5 flex-shrink-0 w-8 h-8 rounded-xl bg-rose-600 flex items-center justify-center text-white font-bold text-sm shadow-sm';
+                refIcon.textContent = '✕';
+                refVerdict.className = 'font-bold text-base text-rose-900 dark:text-rose-200';
+                refVerdict.textContent = 'Запомните правильное сочетание для этой позиции';
+            }
+
+            document.getElementById('check-btn').classList.add('hidden');
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.classList.remove('hidden');
+            document.getElementById('next-btn-text').textContent = 
+                currentIndex === shuffledWines.length - 1 ? 'Завершить и посмотреть итоги' : 'Следующее вино';
+            document.getElementById('selection-hint').textContent = 'Изучите карточку и переходите дальше';
+        }
+
+        function nextQuestion() {
+            if (currentIndex < shuffledWines.length - 1) {
+                currentIndex++;
+                renderQuestion();
+                document.getElementById('question-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            clearInterval(timerInterval);
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            const total = shuffledWines.length;
+            const percent = Math.round((score / total) * 100);
+
+            document.getElementById('stat-score').textContent = `${score} / ${total}`;
+            document.getElementById('stat-percent').textContent = `${percent}%`;
+            document.getElementById('stat-time').textContent = formatTime(secondsElapsed);
+
+            const rankEmoji = document.getElementById('rank-emoji');
+            const rankBadge = document.getElementById('rank-badge');
+            const resTitle = document.getElementById('result-title');
+            const resSub = document.getElementById('result-subtitle');
+
+            if (percent >= 90) {
+                rankEmoji.textContent = '🏆';
+                rankBadge.textContent = 'Шеф-сомелье MR10';
+                resTitle.textContent = 'Безупречное знание карты!';
+                resSub.textContent = 'Вы безошибочно знаете регионы и вкусовой профиль каждой позиции.';
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+                }
+            } else if (percent >= 70) {
+                rankEmoji.textContent = '🥂';
+                rankBadge.textContent = 'Опытный сомелье';
+                resTitle.textContent = 'Очень достойный результат!';
+                resSub.textContent = 'Вы хорошо ориентируетесь в карте, осталось закрепить пару нюансов.';
+            } else if (percent >= 50) {
+                rankEmoji.textContent = '🍷';
+                rankBadge.textContent = 'Кавист-практик';
+                resTitle.textContent = 'Хорошая база, но есть над чем поработать';
+                resSub.textContent = 'Просмотрите разбор ошибок ниже и попробуйте пройти тест ещё раз.';
+            } else {
+                rankEmoji.textContent = '📖';
+                rankBadge.textContent = 'Стажёр-дегустатор';
+                resTitle.textContent = 'Пора заглянуть в шпаргалку!';
+                resSub.textContent = 'Откройте шпаргалку сомелье, освежите регионы и дескрипторы — и повторите попытку.';
+            }
+
+            const categoryLabel = currentCategory === 'red'
+                ? 'Красные вина'
+                : (currentCategory === 'sparkling' ? 'Игристые вина' : 'Белые вина');
+            document.getElementById('review-header-title').textContent =
+                `📋 Разбор всех ${total} позиций (${categoryLabel})`;
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            userHistory.forEach((item, idx) => {
+                const statusColor = item.isBothCorrect 
+                    ? 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20' 
+                    : 'border-rose-200 dark:border-rose-900/60 bg-rose-50/40 dark:bg-rose-950/20';
+
+                const badgeHtml = item.isBothCorrect
+                    ? '<span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">✓ Верно</span>'
+                    : '<span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300">✕ Ошибка</span>';
+
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-2xl border ${statusColor}`;
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="font-bold text-stone-900 dark:text-white text-base">
+                            ${idx + 1}. ${item.wine.name} <span class="text-xs font-normal text-stone-500">(${item.wine.grape})</span>
+                        </div>
+                        ${badgeHtml}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+                        <div>
+                            <span class="text-stone-500 dark:text-stone-400">Регион:</span>
+                            ${item.isRegionCorrect 
+                                ? `<strong class="text-emerald-700 dark:text-emerald-300">${item.wine.region}</strong>` 
+                                : `<span class="line-through text-rose-600 dark:text-rose-400 mr-1">${item.chosenRegion}</span> → <strong class="text-emerald-700 dark:text-emerald-300">${item.wine.region}</strong>`
+                            }
+                        </div>
+                        <div class="sm:col-span-2">
+                            <span class="text-stone-500 dark:text-stone-400">Вкус:</span>
+                            ${item.isTasteCorrect 
+                                ? `<strong class="text-emerald-700 dark:text-emerald-300">${item.wine.taste}</strong>` 
+                                : `<div class="mt-0.5"><span class="line-through text-rose-600 dark:text-rose-400">Ваш выбор: ${item.chosenTaste}</span><br><strong class="text-emerald-700 dark:text-emerald-300">Правильно: ${item.wine.taste}</strong></div>`
+                            }
+                        </div>
+                    </div>
+                `;
+                reviewList.appendChild(card);
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchCheatSheetTab(tab) {
+            cheatSheetTab = tab;
+            const whiteBtn = document.getElementById('tab-white-btn');
+            const redBtn = document.getElementById('tab-red-btn');
+            const sparklingBtn = document.getElementById('tab-sparkling-btn');
+
+            const inactiveClass = 'py-2 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-stone-200/70 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 transition-all cursor-pointer';
+            whiteBtn.className = inactiveClass;
+            redBtn.className = inactiveClass;
+            sparklingBtn.className = inactiveClass;
+
+            if (tab === 'white') {
+                whiteBtn.className = 'py-2 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-300 text-stone-900 shadow-sm transition-all cursor-pointer';
+            } else if (tab === 'red') {
+                redBtn.className = 'py-2 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#4e2724] text-white shadow-sm transition-all cursor-pointer';
+            } else {
+                sparklingBtn.className = 'py-2 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-yellow-300 text-stone-900 shadow-sm transition-all cursor-pointer';
+            }
+
+            const data = tab === 'red'
+                ? RED_WINES_DATA
+                : (tab === 'sparkling' ? SPARKLING_WINES_DATA : WHITE_WINES_DATA);
+            const list = document.getElementById('cheatsheet-list');
+            list.innerHTML = '';
+
+            const badgeStyle = tab === 'red'
+                ? 'bg-[#4e2724] text-white'
+                : (tab === 'sparkling' ? 'bg-yellow-100 dark:bg-yellow-950 text-yellow-900 dark:text-yellow-300' : 'bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300');
+
+            data.forEach((wine, i) => {
+                const row = document.createElement('div');
+                row.className = 'p-3.5 sm:p-4 rounded-2xl bg-[#faf7f2] dark:bg-stone-800/60 border border-stone-200/80 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+                row.innerHTML = `
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-stone-400">#${i + 1}</span>
+                            <h4 class="font-bold text-stone-900 dark:text-white">${wine.name}</h4>
+                            <span class="px-2 py-0.5 rounded-md text-xs font-bold ${badgeStyle}">${wine.region}</span>
+                        </div>
+                        <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Сорт: <strong class="text-stone-700 dark:text-stone-300">${wine.grape}</strong></p>
+                    </div>
+                    <div class="text-xs sm:text-sm font-medium text-stone-800 dark:text-stone-200 sm:text-right max-w-md">
+                        ${wine.taste}
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function openCheatSheet() {
+            switchCheatSheetTab(cheatSheetTab || 'white');
+            document.getElementById('cheatsheet-modal').classList.remove('hidden');
+        }
+
+        function closeCheatSheet() {
+            document.getElementById('cheatsheet-modal').classList.add('hidden');
+        }
+
+        document.getElementById('cheatsheet-modal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeCheatSheet();
+        });
+    </script>
+</body>
+</html>
